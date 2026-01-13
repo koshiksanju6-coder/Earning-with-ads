@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pro Earner Wallet</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- CSS: Professional Design System --- */
+        :root {
+            --primary: #4e54c8;
+            --secondary: #8f94fb;
+            --bg-color: #f0f2f5;
+            --text-dark: #333;
+            --text-light: #777;
+            --success: #2ecc71;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 420px;
+            background-color: #fff;
+            min-height: 100vh;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            padding-bottom: 80px;
+        }
+
+        /* --- Header --- */
+        .wallet-header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            padding: 30px 20px 50px 20px;
+            border-bottom-left-radius: 30px;
+            border-bottom-right-radius: 30px;
+            color: white;
+            text-align: center;
+            box-shadow: 0 10px 20px rgba(78, 84, 200, 0.3);
+        }
+
+        .balance-amount {
+            font-size: 42px;
+            font-weight: 700;
+            margin: 5px 0;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        /* --- Tabs --- */
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            margin-top: -25px;
+            gap: 15px;
+        }
+
+        .tab-btn {
+            background: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 20px;
+            font-weight: 600;
+            color: var(--text-light);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            box-shadow: 0 8px 15px rgba(78, 84, 200, 0.2);
+            transform: translateY(-2px);
+        }
+
+        /* --- Sections --- */
+        .section { padding: 20px; display: none; animation: fadeIn 0.4s ease; }
+        .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- Earn UI --- */
+        .banner-ad {
+            background: linear-gradient(45deg, #FF512F, #DD2476);
+            height: 120px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            margin-bottom: 25px;
+            position: relative;
+            box-shadow: 0 5px 15px rgba(221, 36, 118, 0.3);
+            cursor: pointer;
+        }
+
+        .task-list { display: flex; flex-direction: column; gap: 15px; }
+
+        .task-card {
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            border: 1px solid #eee;
+            transition: transform 0.2s;
+        }
+        .task-card:active { transform: scale(0.98); }
+
+        .task-icon {
+            width: 40px; height: 40px; background: #eef2ff;
+            border-radius: 10px; display: flex; align-items: center; justify-content: center;
+            color: var(--primary); font-size: 20px;
+        }
+
+        .task-reward {
+            font-size: 14px; color: var(--success); font-weight: 700;
+            background: #eafaf1; padding: 6px 10px; border-radius: 8px;
+        }
+
+        /* --- Withdraw UI --- */
+        .withdraw-card {
+            background: white; border-radius: 20px; padding: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05); text-align: center;
+        }
+        .money-input {
+            width: 100%; padding: 15px; border: 2px solid #eee;
+            border-radius: 12px; font-size: 18px; outline: none; margin-bottom: 20px;
+        }
+        .fee-info {
+            background: #fff4e6; color: #d35400; padding: 10px;
+            border-radius: 8px; font-size: 12px; margin-bottom: 20px;
+            display: flex; justify-content: space-between;
+        }
+        .withdraw-btn {
+            width: 100%; background: var(--primary); color: white;
+            border: none; padding: 15px; border-radius: 12px;
+            font-size: 16px; font-weight: 600; cursor: pointer;
+        }
+
+        /* --- Toast --- */
+        #toast {
+            visibility: hidden; min-width: 250px; background-color: #333;
+            color: #fff; text-align: center; border-radius: 50px; padding: 16px;
+            position: fixed; z-index: 100; left: 50%; bottom: 30px;
+            transform: translateX(-50%); font-size: 14px;
+        }
+        #toast.show { visibility: visible; animation: fadein 0.5s, fadeout 0.5s 2.5s; }
+        @keyframes fadein { from {bottom: 0; opacity: 0;} to {bottom: 30px; opacity: 1;} }
+        @keyframes fadeout { from {bottom: 30px; opacity: 1;} to {bottom: 0; opacity: 0;} }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="wallet-header">
+        <div style="font-size: 14px; opacity: 0.8; margin-bottom: 10px;">PREMIUM EARNER</div>
+        <div style="font-size: 14px;">Available Balance</div>
+        <div class="balance-amount">₹<span id="displayBalance">0.00</span></div>
+    </div>
+
+    <div class="nav-tabs">
+        <button class="tab-btn active" onclick="switchTab('earn')">Earn Money</button>
+        <button class="tab-btn" onclick="switchTab('withdraw')">Withdraw</button>
+    </div>
+
+    <div id="earnSection" class="section active">
+        <div class="banner-ad" onclick="watchBanner()">
+            <div style="text-align: center;">
+                <h3>MEGA BANNER</h3>
+                <p style="font-size: 12px; opacity: 0.9;">Tap & Earn ₹1.00</p>
+            </div>
+        </div>
+
+        <div class="task-list">
+            <div class="task-card" onclick="watchAd(1)">
+                <div class="task-icon">▶</div>
+                <div style="flex-grow: 1; margin-left: 15px;">
+                    <div style="font-weight: 600;">Watch Ad 01</div>
+                </div>
+                <div class="task-reward">+ ₹1.00</div>
+            </div>
+            
+            <div class="task-card" onclick="watchAd(2)">
+                <div class="task-icon">▶</div>
+                <div style="flex-grow: 1; margin-left: 15px;">
+                    <div style="font-weight: 600;">Watch Ad 02</div>
+                </div>
+                <div class="task-reward">+ ₹1.00</div>
+            </div>
+
+            <div class="task-card" onclick="watchAd(3)">
+                <div class="task-icon">▶</div>
+                <div style="flex-grow: 1; margin-left: 15px;">
+                    <div style="font-weight: 600;">Watch Ad 03</div>
+                </div>
+                <div class="task-reward">+ ₹1.00</div>
+            </div>
+
+            <div class="task-card" onclick="watchAd(4)">
+                <div class="task-icon">▶</div>
+                <div style="flex-grow: 1; margin-left: 15px;">
+                    <div style="font-weight: 600;">Watch Ad 04</div>
+                </div>
+                <div class="task-reward">+ ₹1.00</div>
+            </div>
+
+            <div class="task-card" onclick="watchAd(5)">
+                <div class="task-icon">▶</div>
+                <div style="flex-grow: 1; margin-left: 15px;">
+                    <div style="font-weight: 600;">Watch Ad 05</div>
+                </div>
+                <div class="task-reward">+ ₹1.00</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="withdrawSection" class="section">
+        <div class="withdraw-card">
+            <h3 style="margin-top: 0; color: #333;">Withdraw Funds</h3>
+            
+            <div style="text-align: left; margin-bottom: 20px;">
+                <label style="font-size: 12px; color: #777; font-weight: 600;">Enter Amount (₹)</label>
+                <input type="number" id="withdrawAmount" class="money-input" placeholder="Min 100 - Max 2000" oninput="calculateFee()">
+            </div>
+
+            <div class="fee-info">
+                <span>Platform Fee (3%):</span>
+                <span id="feeDisplay">- ₹0.00</span>
+            </div>
+            
+            <div class="fee-info" style="background-color: #eafaf1; color: var(--success);">
+                <span>You Receive:</span>
+                <span id="finalReceive">₹0.00</span>
+            </div>
+
+            <button class="withdraw-btn" onclick="processWithdrawal()">Confirm Withdrawal</button>
+
+            <div style="margin-top: 20px; text-align: left; font-size: 11px; color: #999;">
+                <p>• Min Withdrawal: ₹100 | Max: ₹2000</p>
+                <p>• Fee: 3% per transaction</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="toast">Notification</div>
+
+<script>
+    // --- Application Logic ---
+
+    let balance = 0.00;
+    // UPDATED: Reward is now 1.00 Rupee
+    const adReward = 1.00; 
+
+    const balanceDisplay = document.getElementById('displayBalance');
+    const toast = document.getElementById("toast");
+
+    // 1. Tab Switching
+    function switchTab(tabName) {
+        document.getElementById('earnSection').classList.remove('active');
+        document.getElementById('withdrawSection').classList.remove('active');
+        const buttons = document.querySelectorAll('.tab-btn');
+        buttons.forEach(btn => btn.classList.remove('active'));
+
+        document.getElementById(tabName + 'Section').classList.add('active');
+        if(tabName === 'earn') buttons[0].classList.add('active');
+        else buttons[1].classList.add('active');
+    }
+
+    // 2. Earning Logic
+    function watchAd(id) {
+        showToast(`Loading Ad #${id}...`);
+        setTimeout(() => {
+            balance += adReward;
+            updateBalanceUI();
+            showToast(`Success! ₹1.00 added.`);
+        }, 1500);
+    }
+
+    function watchBanner() {
+        showToast("Opening Banner...");
+        setTimeout(() => {
+            balance += adReward;
+            updateBalanceUI();
+            showToast("Banner Reward: ₹1.00 added.");
+        }, 1500);
+    }
+
+    function updateBalanceUI() {
+        balanceDisplay.innerText = balance.toFixed(2);
+    }
+
+    // 3. Withdrawal Logic
+    function calculateFee() {
+        const inputVal = parseFloat(document.getElementById('withdrawAmount').value);
+        if (isNaN(inputVal) || inputVal < 0) {
+            document.getElementById('feeDisplay').innerText = "- ₹0.00";
+            document.getElementById('finalReceive').innerText = "₹0.00";
+            return;
+        }
+        const fee = inputVal * 0.03; // 3% Fee
+        const receive = inputVal - fee;
+
+        document.getElementById('feeDisplay').innerText = `- ₹${fee.toFixed(2)}`;
+        document.getElementById('finalReceive').innerText = `₹${receive.toFixed(2)}`;
+    }
+
+    function processWithdrawal() {
+        const amountInput = document.getElementById('withdrawAmount');
+        const amount = parseFloat(amountInput.value);
+
+        if (isNaN(amount)) { showToast("Enter valid amount"); return; }
+        if (amount < 100) { showToast("Minimum withdrawal is ₹100"); return; }
+        if (amount > 2000) { showToast("Maximum withdrawal is ₹2000"); return; }
+        if (amount > balance) { showToast("Insufficient Balance!"); return; }
+
+        showToast("Processing...");
+        setTimeout(() => {
+            balance -= amount;
+            updateBalanceUI();
+            amountInput.value = "";
+            calculateFee();
+            showToast(`Withdrawal Successful! ₹${amount} deducted.`);
+        }, 2000);
+    }
+
+    function showToast(message) {
+        toast.innerText = message;
+        toast.className = "show";
+        setTimeout(function(){ toast.className = toast.className.replace("show", ""); }, 3000);
+    }
+</script>
+
+</body>
+</html>
